@@ -1,0 +1,47 @@
+WITH base AS (
+  SELECT
+    created_at,
+    CASE WHEN rmssd >= 20 THEN 'parasympathetic' ELSE 'sympathetic' END AS ans_state,
+    LAG(CASE WHEN rmssd >= 20 THEN 'parasympathetic' ELSE 'sympathetic' END)
+      OVER (ORDER BY created_at) AS prev_state
+  FROM hrv_windows
+  WHERE created_at >= CURRENT_DATE
+    AND created_at < CURRENT_DATE + INTERVAL '1 day'
+    AND rmssd IS NOT NULL
+),
+
+marked AS (
+  SELECT
+    created_at,
+    ans_state,
+    CASE WHEN ans_state IS DISTINCT FROM prev_state THEN 1 ELSE 0 END AS is_new_run
+  FROM base
+),
+
+runs AS (
+  SELECT
+    created_at,
+    ans_state,
+    SUM(is_new_run) OVER (ORDER BY created_at) AS run_id
+  FROM marked
+),
+
+run_stats AS (
+  SELECT
+    run_id,
+    MIN(created_at) AS run_start,
+    MAX(created_at) AS run_end,
+    COUNT(*) AS n_windows
+  FROM runs
+  WHERE ans_state = 'parasympathetic'
+  GROUP BY run_id
+)
+
+SELECT
+  run_start,
+  run_end,
+  n_windows,
+  n_windows * INTERVAL '2 seconds' AS est_duration
+FROM run_stats
+ORDER BY n_windows DESC
+LIMIT 1;

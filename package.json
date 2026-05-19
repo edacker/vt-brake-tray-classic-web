@@ -1,0 +1,19 @@
+{
+  "name": "vt-brake-tray",
+  "version": "1.0.0",
+  "description": "VT Brake PC Tray",
+  "main": "main.js",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@abandonware/noble": "^1.9.2-16",
+    "dotenv": "^17.2.3",
+    "electron": "^31.3.0",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "vite": "^8.0.13"
+  }
+}

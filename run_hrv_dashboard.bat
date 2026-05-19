@@ -1,0 +1,2 @@
+C:\Users\ega\AppData\Roaming\JetBrains\PyCharmCE2020.3\scratches>
+C:\MIMIC-IV-Data-Pipeline\env\Scripts\python.exe -m streamlit run C:\Users\ega\AppData\Roaming\JetBrains\PyCharmCE2020.3\scratches\vt_hrv_dashboard.py

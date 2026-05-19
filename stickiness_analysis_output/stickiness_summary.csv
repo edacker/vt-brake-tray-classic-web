@@ -1,0 +1,2 @@
+TT,TR,RT,RR,p_TT,p_TR,p_RT,p_RR,n_runs,n_threat_runs,n_safe_runs,mean_threat_sec,median_threat_sec,max_threat_sec,mean_safe_sec,median_safe_sec,max_safe_sec,threat_fraction_runs,safe_fraction_runs,false_recovery_rate,n_stable_safe_runs,stable_safe_fraction_of_safe_runs,rumination_index,profile_type
+0,94,94,0,0.0,1.0,1.0,0.0,189,95,94,7.545157894736842,4.455,41.089,3.0493617021276593,1.9905,11.398,0.5026455026455027,0.4973544973544973,1.0,7,0.07446808510638298,1.0,high_frequency_reentry_oscillator

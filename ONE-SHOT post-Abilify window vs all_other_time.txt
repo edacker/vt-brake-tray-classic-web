@@ -1,0 +1,116 @@
+/* ============================================================
+   ONE-SHOT: post-Abilify window vs all_other_time
+   Outputs 1 row per period with counts, %, RMSSD stats,
+   and longest parasympathetic run.
+
+   EDIT THESE:
+     - dose_time
+     - post_window (e.g., '2 hours', '4 hours')
+     - thresh_rmssd (your cutoff; you used 20)
+     - est_row_step (use '2 seconds' from your median spacing)
+   ============================================================ */
+
+WITH
+params AS (
+  SELECT
+    TIMESTAMP '2026-02-08 12:30:00' AS dose_time,     -- <<< CHANGE ME
+    INTERVAL '4 hours'             AS post_window,    -- <<< CHANGE ME
+    20::numeric                    AS thresh_rmssd,   -- <<< CHANGE ME
+    INTERVAL '2 seconds'           AS est_row_step    -- <<< CHANGE ME if needed
+),
+
+labeled AS (
+  SELECT
+    hw.created_at,
+    hw.rmssd,
+    CASE WHEN hw.rmssd >= p.thresh_rmssd THEN 'parasympathetic' ELSE 'sympathetic' END AS ans_state,
+    CASE
+      WHEN hw.created_at >= p.dose_time
+       AND hw.created_at <  p.dose_time + p.post_window
+      THEN 'post_abilify'
+      ELSE 'all_other_time'
+    END AS period
+  FROM hrv_windows hw
+  CROSS JOIN params p
+  WHERE hw.rmssd IS NOT NULL
+),
+
+/* period-level totals and rmssd stats */
+period_stats AS (
+  SELECT
+    period,
+    COUNT(*) AS total_windows,
+    SUM(CASE WHEN ans_state = 'sympathetic' THEN 1 ELSE 0 END) AS sympathetic_windows,
+    SUM(CASE WHEN ans_state = 'parasympathetic' THEN 1 ELSE 0 END) AS parasympathetic_windows,
+    AVG(rmssd) AS mean_rmssd,
+    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY rmssd) AS median_rmssd
+  FROM labeled
+  GROUP BY period
+),
+
+/* longest parasympathetic run per period (no nested windows) */
+base AS (
+  SELECT
+    period,
+    created_at,
+    ans_state,
+    LAG(ans_state) OVER (PARTITION BY period ORDER BY created_at) AS prev_state
+  FROM labeled
+),
+
+marked AS (
+  SELECT
+    period,
+    created_at,
+    ans_state,
+    CASE WHEN ans_state IS DISTINCT FROM prev_state THEN 1 ELSE 0 END AS is_new_run
+  FROM base
+),
+
+runs AS (
+  SELECT
+    period,
+    created_at,
+    ans_state,
+    SUM(is_new_run) OVER (PARTITION BY period ORDER BY created_at) AS run_id
+  FROM marked
+),
+
+para_run_stats AS (
+  SELECT
+    period,
+    run_id,
+    MIN(created_at) AS run_start,
+    MAX(created_at) AS run_end,
+    COUNT(*) AS n_windows
+  FROM runs
+  WHERE ans_state = 'parasympathetic'
+  GROUP BY period, run_id
+),
+
+para_longest AS (
+  SELECT
+    prs.*,
+    ROW_NUMBER() OVER (PARTITION BY period ORDER BY n_windows DESC, (run_end - run_start) DESC) AS rn
+  FROM para_run_stats prs
+)
+
+SELECT
+  ps.period,
+  ps.total_windows,
+  ps.sympathetic_windows,
+  ps.parasympathetic_windows,
+  ROUND(100.0 * ps.sympathetic_windows / NULLIF(ps.total_windows,0), 1) AS sympathetic_pct,
+  ROUND(100.0 * ps.parasympathetic_windows / NULLIF(ps.total_windows,0), 1) AS parasympathetic_pct,
+  ROUND(ps.mean_rmssd::numeric, 2) AS mean_rmssd,
+  ROUND(ps.median_rmssd::numeric, 2) AS median_rmssd,
+
+  pl.run_start AS longest_para_start,
+  pl.run_end   AS longest_para_end,
+  pl.n_windows AS longest_para_windows,
+  (pl.n_windows * (SELECT est_row_step FROM params)) AS longest_para_est_duration
+
+FROM period_stats ps
+LEFT JOIN para_longest pl
+  ON pl.period = ps.period AND pl.rn = 1
+ORDER BY ps.period;

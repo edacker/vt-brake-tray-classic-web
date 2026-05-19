@@ -1,0 +1,2 @@
+hour,rows,rmssd_mean,rmssd_median,hr_mean,threat_rows,seconds,threat_pct_rows,hours_est,threat_seconds,threat_hours_est
+9,490,21.938839563265308,11.7188,59.46543469387755,354,1003.4300000000001,72.24489795918367,0.2787305555555556,716.79,0.19910833333333333

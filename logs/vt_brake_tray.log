@@ -1,0 +1,22 @@
+[2025-10-30T12:29:45.754Z] 
+----- VT Brake started 2025-10-30T12:29:45.753Z -----
+
+[2025-10-30T12:29:45.769Z] Spawning HRV process: C:\VirtualTutor\vt_brake_projects\vt-brake-tray\hrv_algo.js
+[2025-10-30T12:29:45.906Z] HRV-ERR> (node:25404) Warning: To load an ES module, set "type": "module" in the package.json or use the .mjs extension.
+(Use `electron --trace-warnings ...` to show where the warning was created)
+[2025-10-30T12:29:45.906Z] HRV-ERR> App threw an error during load
+C:\VirtualTutor\vt_brake_projects\vt-brake-tray\hrv_algo.js:6
+export function computeHrvFromSeconds(rrSec) {
+^^^^^^
+
+SyntaxError: Unexpected token 'export'
+    at wrapSafe (node:internal/modules/cjs/loader:1385:20)
+    at Module._compile (node:internal/modules/cjs/loader:1435:41)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1564:10)
+    at Module.load (node:internal/modules/cjs/loader:1295:32)
+    at Module._load (node:internal/modules/cjs/loader:1111:12)
+    at c._load (node:electron/js2c/node_init:2:16955)
+    at cjsLoader (node:internal/modules/esm/translators:350:17)
+    at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:286:7)
+    at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)

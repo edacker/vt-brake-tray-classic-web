@@ -1,0 +1,2 @@
+day,rows,hours_monitored,events_found,events_per_hour,mean_rmssd_jump,mean_recovery_depth,mean_hr_drop
+2026-03-14,3802,7.186771111111111,154,21.428260009826698,298.40583975324677,668.9401222207792,

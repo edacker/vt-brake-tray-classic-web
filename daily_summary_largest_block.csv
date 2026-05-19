@@ -1,0 +1,2 @@
+date,rows,rmssd_mean,rmssd_median,rmssd_std,rmssd_min,rmssd_max,hr_mean,threat_rows,seconds,safe_rows,threat_pct_rows,safe_pct_rows,hours_est,threat_seconds,threat_hours_est,safe_hours_est
+2026-03-14,490,21.938839563265308,11.7188,47.624981573575205,0.0,566.406,59.46543469387755,354,1003.4300000000001,136,72.24489795918367,27.755102040816325,0.2787305555555556,716.79,0.19910833333333333,0.07962222222222226
